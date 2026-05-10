@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<!-- Иконки для PWA и рабочего стола -->
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="manifest" href="manifest.json">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Доктор Кот">
+<meta name="theme-color" content="#f97316">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <!-- PWA иконки -->
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23f97316'/%3E%3Ctext x='50' y='67' font-size='50' text-anchor='middle' fill='white'%3E🐱%3C/text%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23f97316'/%3E%3Ctext x='50' y='67' font-size='50' text-anchor='middle' fill='white'%3E🐱%3C/text%3E%3C/svg%3E">
+    <link rel="manifest" href="manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Доктор Кот">
+    <meta name="theme-color" content="#f97316">
+    <title>🐱 Доктор Кот — Все игры</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #FFE4B5, #FFDAB9, #C8E6C9);
+            min-height: 100vh;
+            padding: 20px;
+            font-family: 'Segoe UI', 'Comic Neue', 'Comic Sans MS', sans-serif;
+        }
+        .main-menu {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .header {
+            background: linear-gradient(120deg, #FF8C42, #FFB347);
+            border-radius: 60px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        .header h1 {
+            font-size: 2.2rem;
+            color: white;
+            text-shadow: 3px 3px 0 #B64926;
+        }
+        .header p {
+            color: #FFF0C0;
+            font-size: 1rem;
+        }
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .game-card {
+            background: white;
+            border-radius: 40px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+            border: 3px solid #FFB347;
+        }
+        .game-card:active {
+            transform: scale(0.97);
+        }
+        .game-emoji {
+            font-size: 64px;
+            margin-bottom: 10px;
+        }
+        .game-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #8B4513;
+        }
+        .game-desc {
+            font-size: 0.8rem;
+            color: #B64926;
+            margin-top: 5px;
+        }
+        .footer {
+            text-align: center;
+            color: #A0522D;
+            font-size: 0.7rem;
+            margin-top: 20px;
+        }
+        
+        /* КНОПКА-ПОДСКАЗКА (как в калькуляторе) */
+        .help-corner {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        .help-icon {
+            background: #1e293b;
+            color: #facc15;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            transition: 0.2s;
+        }
+        .help-icon:hover {
+            transform: scale(1.05);
+            background: #f97316;
+            color: white;
+        }
+        .help-tooltip {
+            position: absolute;
+            bottom: 55px;
+            right: 0;
+            background: #0f172a;
+            color: #facc15;
+            padding: 12px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            width: 220px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            display: none;
+            font-weight: normal;
+            line-height: 1.4;
+        }
+        .help-icon:hover + .help-tooltip, .help-tooltip:hover {
+            display: block;
+        }
+        .help-tooltip small {
+            color: #94a3b8;
+            display: block;
+            margin-top: 6px;
+        }
+        
+        @media (max-width: 600px) {
+            .game-grid { grid-template-columns: 1fr; }
+            .game-card { padding: 15px; }
+            .game-emoji { font-size: 48px; }
+            .help-corner { bottom: 10px; right: 10px; }
+            .help-icon { width: 40px; height: 40px; font-size: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- КНОПКА-ПОДСКАЗКА (как в калькуляторе) -->
+<div class="help-corner">
+    <div class="help-icon">❔</div>
+    <div class="help-tooltip">
+        📱 <strong>Как установить приложение?</strong><br>
+        • iPhone: нажмите «Поделиться» → «На экран «Домой»»<br>
+        • Android: нажмите ⋮ → «Установить приложение»<br>
+        <small>После установки иконка появится на телефоне</small>
+    </div>
+</div>
+
+<div class="main-menu">
+    <div class="header">
+        <h1>🐱 Доктор Кот 🐱</h1>
+        <p>Школа здоровья — выбирай и играй!</p>
+    </div>
+
+    <div class="game-grid">
+        <div class="game-card" onclick="location.href='calc.html'">
+            <div class="game-emoji">📊🐱</div>
+            <div class="game-title">Калькулятор ИМТ</div>
+            <div class="game-desc">Рассчитай свой вес и калории</div>
+        </div>
+        <div class="game-card" onclick="location.href='game1.html'">
+            <div class="game-emoji">🍎❓</div>
+            <div class="game-title">Полезная замена</div>
+            <div class="game-desc">Выбери полезную альтернативу</div>
+        </div>
+        <div class="game-card" onclick="location.href='game2.html'">
+            <div class="game-emoji">🐶🍽️</div>
+            <div class="game-title">Накорми пёсика</div>
+            <div class="game-desc">Перетащи полезную еду и накорми нового друга</div>
+        </div>
+        <div class="game-card" onclick="location.href='game3.html'">
+            <div class="game-emoji">🐱🗺️</div>
+            <div class="game-title">Кот-собиратель</div>
+            <div class="game-desc">Лабиринт с полезной едой (остерегайся вредностей!)</div>
+        </div>
+        <div class="game-card" onclick="location.href='game4.html'">
+            <div class="game-emoji">😺🦘</div>
+            <div class="game-title">Супер-прыжок</div>
+            <div class="game-desc">Перепрыгивай через вредную еду и собирай полезную, зарабатывая очки</div>
+        </div>
+        <div class="game-card" onclick="location.href='game5.html'">
+            <div class="game-emoji">🚶🎓</div>
+            <div class="game-title">Здоровый день</div>
+            <div class="game-desc">Метаболическая игра-выбор</div>
+        </div>
+    </div>
+    <div class="footer">🐱 Доктор Кот желает здоровья!</div>
+</div>
+
+</body>
+</html>

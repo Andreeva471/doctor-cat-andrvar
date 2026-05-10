@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<!-- Иконки для PWA и рабочего стола -->
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="manifest" href="manifest.json">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Доктор Кот">
+<meta name="theme-color" content="#f97316">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Доктор Кот — Полезная замена</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a8fe0 0%, #6bc4ff 50%, #ffd966 100%);
+            font-family: 'Segoe UI', 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', 'Poppins', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            max-width: 700px;
+            width: 100%;
+            background: linear-gradient(145deg, #FFFAF0 0%, #FFF5E6 100%);
+            border-radius: 80px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.3), 0 0 0 4px #FFB347, 0 0 0 8px #FF8C42;
+            overflow: hidden;
+            padding: 28px 30px 40px;
+            transition: all 0.2s;
+        }
+
+        /* Шапка — только коты + кадуцей */
+        .cat-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: linear-gradient(120deg, #FFE6B3, #FFD699);
+            border-radius: 120px;
+            padding: 8px 20px 8px 16px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15), inset 0 1px 4px rgba(255,255,200,0.8);
+            border: 2px solid #FFAA33;
+        }
+
+        .cat-avatar {
+            font-size: 70px;
+            filter: drop-shadow(4px 6px 10px rgba(0,0,0,0.2));
+            background: white;
+            border-radius: 50%;
+            padding: 8px;
+            line-height: 1;
+            box-shadow: 0 5px 0 #FFAA33;
+            display: flex;
+            gap: 5px;
+        }
+
+        .caduceus {
+            font-size: 50px;
+            filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.2));
+        }
+
+        .cat-speech {
+            background: white;
+            border-radius: 50px;
+            padding: 14px 22px;
+            flex: 1;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.1);
+            border: 2px solid #FFC97A;
+        }
+
+        .cat-speech p {
+            margin: 0;
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #B64926;
+            line-height: 1.3;
+            text-shadow: 0 1px 0 #FFE0A0;
+        }
+
+        .cat-speech small {
+            display: block;
+            font-size: 0.75rem;
+            color: #E67E22;
+            margin-top: 5px;
+            font-weight: bold;
+        }
+
+        .bad-food-card {
+            background: linear-gradient(135deg, #FFE0B5, #FFCC99);
+            border-radius: 70px;
+            padding: 18px 24px;
+            margin: 20px 0 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            border-left: 12px solid #FF5722;
+            border-right: 3px solid #FFB347;
+            box-shadow: 0 12px 18px rgba(0,0,0,0.1);
+        }
+
+        .bad-label {
+            background: #FF6F3C;
+            border-radius: 50px;
+            padding: 8px 20px;
+            font-weight: bold;
+            color: white;
+            font-size: 1rem;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .bad-food-name {
+            font-size: 2rem;
+            font-weight: 900;
+            background: white;
+            padding: 8px 28px;
+            border-radius: 90px;
+            display: inline-block;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            color: #CC5A20;
+            border: 2px solid #FFAA55;
+        }
+
+        .bad-emoji {
+            font-size: 54px;
+            filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.2));
+        }
+
+        .options-area {
+            margin: 30px 0 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .option-btn {
+            background: linear-gradient(110deg, #FFFFFF, #FFF9EE);
+            border: 4px solid #FFCD94;
+            border-radius: 120px;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            transition: all 0.1s ease;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #E2B87A;
+            font-family: inherit;
+            width: 100%;
+        }
+
+        .option-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 3px 0 #E2B87A;
+        }
+
+        .option-emoji {
+            font-size: 48px;
+            background: #FFF2E2;
+            min-width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 0 0 2px #FFD699;
+        }
+
+        .option-text {
+            flex: 1;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #5C3A1E;
+            text-align: left;
+        }
+
+        .message-box {
+            background: #FEF1D6;
+            border-radius: 60px;
+            padding: 18px 22px;
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border-left: 12px solid #FFB347;
+            transition: all 0.2s;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.1);
+        }
+
+        .message-emoji {
+            font-size: 48px;
+            background: white;
+            border-radius: 50px;
+            padding: 6px 12px;
+        }
+
+        .message-text {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #8B4513;
+            line-height: 1.35;
+            flex: 1;
+        }
+
+        .next-btn {
+            background: linear-gradient(120deg, #FFA559, #FF6F3C);
+            border: none;
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: white;
+            padding: 14px 20px;
+            border-radius: 60px;
+            width: 100%;
+            margin-top: 28px;
+            cursor: pointer;
+            font-family: inherit;
+            box-shadow: 0 9px 0 #AA4A1C;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .next-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #AA4A1C;
+        }
+
+        .correct-feedback {
+            background: #D9FFC7;
+            border-left-color: #4CAF50;
+        }
+
+        .wrong-feedback {
+            background: #FFE0E0;
+            border-left-color: #E53935;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .final-screen {
+            text-align: center;
+            padding: 20px 10px;
+        }
+        .final-emoji {
+            font-size: 80px;
+            margin: 20px 0;
+        }
+        .final-score {
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: #FFE0B5;
+            display: inline-block;
+            padding: 15px 30px;
+            border-radius: 100px;
+            margin: 20px 0;
+            color: #B64926;
+        }
+        .restart-btn {
+            background: #4CAF50;
+            box-shadow: 0 9px 0 #2E7D32;
+            margin-top: 15px;
+        }
+        .restart-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #2E7D32;
+        }
+
+        @media (max-width: 550px) {
+            .game-container { padding: 18px; }
+            .bad-food-name { font-size: 1.3rem; padding: 5px 18px; }
+            .option-text { font-size: 0.95rem; }
+            .cat-speech p { font-size: 1.1rem; }
+            .option-emoji { font-size: 36px; min-width: 55px; height: 55px; }
+            .message-text { font-size: 0.9rem; }
+            .cat-avatar { font-size: 50px; }
+            .caduceus { font-size: 38px; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container" id="gameRoot">
+    <div class="cat-header">
+        <div class="cat-avatar">
+            <span>😺</span>
+            <span>⚕️</span>
+            <span>😺</span>
+        </div>
+        <div class="cat-speech">
+            <p id="catQuestion">Привет! Доктор Кот научит выбирать полезную замену!</p>
+            <small>доктор кот рекомендует</small>
+        </div>
+    </div>
+
+    <div id="quizArea">
+        <div class="bad-food-card">
+            <span class="bad-label">⚠️ Ты хочешь это?</span>
+            <span class="bad-food-name" id="badFoodName">газировку</span>
+            <span class="bad-emoji" id="badFoodEmoji">🥤</span>
+        </div>
+
+        <div class="options-area" id="optionsContainer"></div>
+
+        <div id="feedbackArea" class="message-box hidden">
+            <div class="message-emoji" id="feedbackEmoji">😺</div>
+            <div class="message-text" id="feedbackText">...</div>
+        </div>
+
+        <button class="next-btn" id="nextBtn">🐾 Дальше → новый продукт 🐾</button>
+    </div>
+
+    <div id="finalArea" class="final-screen hidden">
+        <div class="final-emoji">🏆🐱⚕️🏆</div>
+        <div class="cat-speech" style="background:#FFECC2; margin-bottom:20px;">
+            <p>Ты прошёл тест Доктора Кота!</p>
+            <small>полезные привычки</small>
+        </div>
+        <div class="final-score" id="finalScoreText">0 / 0</div>
+        <div id="finalMessage" style="font-size:1.2rem; font-weight:bold; color:#5C3A1E; margin:15px 0;">🐱❤️</div>
+        <button class="next-btn restart-btn" id="restartBtn">🔄 Пройти заново</button>
+    </div>
+</div>
+
+<script>
+    // ========= БАЗА — 14 ВОПРОСОВ (майонез заменён на "сладкий творожок") =========
+    const foodLibrary = [
+        // 1. ГАЗИРОВКА
+        {
+            badName: "газировку",
+            badEmoji: "🥤",
+            options: [
+                { text: "Воду с лимоном и мятой", emoji: "💧🍋🌿", isGood: true, explanation: "Вода с лимоном отлично утоляет жажду и совсем не вредит животику! А газировка делает живот круглым." },
+                { text: "Компот без сахара", emoji: "🍎🥤", isGood: true, explanation: "Компот из сухофруктов — сладкий и полезный. В нём нет пустых калорий, как в газировке." },
+                { text: "Яркую газировку", emoji: "🥤⚡", isGood: false, explanation: "В сладкой газировке очень много сахара. От неё растёт животик и портятся зубки. Лучше выбрать воду или компот!" }
+            ]
+        },
+        // 2. ЧИПСЫ
+        {
+            badName: "чипсы",
+            badEmoji: "🍟",
+            options: [
+                { text: "Печёные яблочки", emoji: "🍎✨", isGood: true, explanation: "Яблочки хрустят почти как чипсы, но в них нет жира и соли. Полезно и вкусно!" },
+                { text: "Морковные палочки", emoji: "🥕🥕", isGood: true, explanation: "Морковка хрустит и дарит витамины для глазок и животика. Супер-замена!" },
+                { text: "Острые чипсы", emoji: "🔥🍟", isGood: false, explanation: "Чипсы очень жирные и солёные. От них тяжело бегать. Давай выберем овощи или фрукты?" }
+            ]
+        },
+        // 3. КОНФЕТЫ
+        {
+            badName: "конфеты",
+            badEmoji: "🍬",
+            options: [
+                { text: "Сушёное манго", emoji: "🥭✨", isGood: true, explanation: "Сладко и полезно! В сушёных фруктах много энергии и клетчатки. Животику радостно." },
+                { text: "Домашний мармелад", emoji: "🍓🍮", isGood: true, explanation: "Домашний мармелад почти без сахара, зато с пектином. Отличный выбор!" },
+                { text: "Большую конфетку", emoji: "🍬➕", isGood: false, explanation: "Много сладкого мешает расти сильными и быстрыми. Лучше съешь фрукт!" }
+            ]
+        },
+        // 4. СОСИСКИ
+        {
+            badName: "сосиски",
+            badEmoji: "🌭",
+            options: [
+                { text: "Куриное филе", emoji: "🍗", isGood: true, explanation: "Курица — чистый белок для мышц. Животик скажет спасибо!" },
+                { text: "Запечённую рыбу", emoji: "🐟", isGood: true, explanation: "Рыба полезная и лёгкая. В ней много омега-3 для здоровья." },
+                { text: "Жирные сосиски", emoji: "🌭🧈", isGood: false, explanation: "В сосисках много жира, соли и добавок. Лучше выбрать мясо или рыбу." }
+            ]
+        },
+        // 5. ПИЦЦА ИЗ МАГАЗИНА
+        {
+            badName: "пиццу из магазина",
+            badEmoji: "🍕",
+            options: [
+                { text: "Домашнюю пиццу на тонком тесте", emoji: "🍕🏠", isGood: true, explanation: "Домашнюю пиццу можно сделать с курицей и овощами. Это сытно и полезно!" },
+                { text: "Овощной салат с сыром", emoji: "🥗🧀", isGood: true, explanation: "Овощи и сыр — витаминная бомба. Животик будет лёгким!" },
+                { text: "Жирную пиццу с колбасой", emoji: "🍕🍖", isGood: false, explanation: "Магазинная пицца очень калорийная. От неё тяжело бегать и прыгать." }
+            ]
+        },
+        // 6. СЛАДКИЙ ЙОГУРТ
+        {
+            badName: "сладкий йогурт",
+            badEmoji: "🥄🍬",
+            options: [
+                { text: "Натуральный греческий йогурт", emoji: "🥄🥛", isGood: true, explanation: "В нём нет сахара, зато есть полезные бактерии для животика." },
+                { text: "Йогурт с ягодами (без сахара)", emoji: "🫐🥄", isGood: true, explanation: "Ягоды дают сладость, а сахара почти нет. Отлично!" },
+                { text: "Очень сладкий йогурт", emoji: "🍬🥄", isGood: false, explanation: "В сладких йогуртах сахара как в конфетах. Лучше выбрать натуральный." }
+            ]
+        },
+        // 7. СЛАДКОЕ ПЕЧЕНЬЕ
+        {
+            badName: "сладкое печенье",
+            badEmoji: "🍪✨",
+            options: [
+                { text: "Овсяное печенье без сахара", emoji: "🌾🍪", isGood: true, explanation: "Овсянка даёт силу и энергию на весь день!" },
+                { text: "Домашние банановые панкейки", emoji: "🍌🥞", isGood: true, explanation: "Бананы сладкие сами по себе. Такие панкейки очень полезные." },
+                { text: "Глазированное печенье", emoji: "🍪🍬", isGood: false, explanation: "Там слишком много сахара и жира. Лучше испечь полезное печенье дома." }
+            ]
+        },
+        // 8. ГАМБУРГЕР ИЗ ФАСТФУДА
+        {
+            badName: "гамбургер из фастфуда",
+            badEmoji: "🍔",
+            options: [
+                { text: "Домашний бургер с индейкой", emoji: "🏠🍔", isGood: true, explanation: "Домашний бургер можно сделать с овощами и полезным мясом. Животик будет рад!" },
+                { text: "Гречку с курицей", emoji: "🍚🍗", isGood: true, explanation: "Гречка и курица — супер-еда для энергии и роста." },
+                { text: "Большой жирный бургер", emoji: "🍔🔥", isGood: false, explanation: "Фастфуд очень калорийный. Лучше выбрать домашнюю еду." }
+            ]
+        },
+        // 9. ШОКОЛАДНЫЙ БАТОНЧИК
+        {
+            badName: "шоколадный батончик",
+            badEmoji: "🍫",
+            options: [
+                { text: "Тёмный шоколад (70% какао)", emoji: "🍫🟤", isGood: true, explanation: "Тёмный шоколад полезен для сердца и содержит мало сахара." },
+                { text: "Финики с орехами", emoji: "🌰🍬", isGood: true, explanation: "Финики сладкие как конфеты, но натуральные и полезные!" },
+                { text: "Молочный батончик", emoji: "🍫🥛", isGood: false, explanation: "В молочных батончиках слишком много сахара и жира. Лучше выбрать тёмный шоколад." }
+            ]
+        },
+        // 10. МОРОЖЕНОЕ
+        {
+            badName: "много мороженого",
+            badEmoji: "🍦",
+            options: [
+                { text: "Фруктовый лёд без сахара", emoji: "🍧🍊", isGood: true, explanation: "Фруктовый лёд освежает и почти не содержит сахара и жира." },
+                { text: "Замороженный йогурт", emoji: "🥄❄️", isGood: true, explanation: "В нём меньше жира и сахара, чем в обычном мороженом. Отличная замена!" },
+                { text: "Жирный пломбир", emoji: "🍦🧈", isGood: false, explanation: "В пломбире много сахара и жира. От него растёт животик." }
+            ]
+        },
+        // 11. КРУАССАН
+        {
+            badName: "круассан с шоколадом",
+            badEmoji: "🥐",
+            options: [
+                { text: "Цельнозерновой хлебец с авокадо", emoji: "🥑🍞", isGood: true, explanation: "Цельнозерновые хлебцы дают энергию надолго и не вредят фигуре." },
+                { text: "Ржаная булочка с творогом", emoji: "🍞🧀", isGood: true, explanation: "Творог и ржаная мука — полезно для костей и животика." },
+                { text: "Сладкий круассан", emoji: "🥐🍫", isGood: false, explanation: "В круассане много масла и сахара. Лучше выбрать полезный перекус." }
+            ]
+        },
+        // 12. ХЛОПЬЯ
+        {
+            badName: "хлопья на завтрак",
+            badEmoji: "🥣",
+            options: [
+                { text: "Овсяную кашу с ягодами", emoji: "🥣🫐", isGood: true, explanation: "Овсянка даёт силу на целый день и не вредит животику." },
+                { text: "Гречневые хлопья без сахара", emoji: "🌾🥣", isGood: true, explanation: "Гречка полезна для желудка и очень питательна." },
+                { text: "Цветные сладкие хлопья", emoji: "🌈🥣", isGood: false, explanation: "В сладких хлопьях один сахар и красители. Лучше съесть кашу." }
+            ]
+        },
+        // 13. СЛАДКИЙ ТВОРОЖОК (вместо майонеза — понятно ребёнку)
+        {
+            badName: "сладкий творожок с наполнителем",
+            badEmoji: "🍮",
+            options: [
+                { text: "Натуральный творог с ягодами", emoji: "🥣🫐", isGood: true, explanation: "Натуральный творог — это кальций для костей. А ягоды дают сладость без лишнего сахара!" },
+                { text: "Домашний творог с мёдом", emoji: "🍯🥣", isGood: true, explanation: "Немного мёда полезнее, чем магазинный сладкий наполнитель. И очень вкусно!" },
+                { text: "Сладкий творожок из магазина", emoji: "🍮✨", isGood: false, explanation: "В магазинных сладких творожках слишком много сахара. Лучше смешать обычный творог с фруктами!" }
+            ]
+        },
+        // 14. ПОНЧИКИ
+        {
+            badName: "пончик с сахарной пудрой",
+            badEmoji: "🍩",
+            options: [
+                { text: "Цельнозерновой маффин с ягодами", emoji: "🧁🫐", isGood: true, explanation: "Маффин из полезной муки и без жарки во фритюре." },
+                { text: "Запечённое яблоко с корицей", emoji: "🍎✨", isGood: true, explanation: "Яблоко сладкое само по себе, а корица придаёт вкус пирожного!" },
+                { text: "Шоколадный пончик", emoji: "🍩🍩", isGood: false, explanation: "Пончики жарят в масле, и в них очень много калорий. Лучше выбрать запечённый десерт." }
+            ]
+        }
+    ];
+
+    let currentIndex = 0;
+    let answerLocked = false;
+    let currentProduct = null;
+    let correctCount = 0;
+    let totalAnswered = 0;
+    let totalQuestions = foodLibrary.length;
+
+    const catQuestionEl = document.getElementById("catQuestion");
+    const badFoodNameSpan = document.getElementById("badFoodName");
+    const badFoodEmojiSpan = document.getElementById("badFoodEmoji");
+    const optionsContainer = document.getElementById("optionsContainer");
+    const feedbackArea = document.getElementById("feedbackArea");
+    const feedbackEmoji = document.getElementById("feedbackEmoji");
+    const feedbackText = document.getElementById("feedbackText");
+    const nextBtn = document.getElementById("nextBtn");
+    const quizArea = document.getElementById("quizArea");
+    const finalArea = document.getElementById("finalArea");
+    const finalScoreText = document.getElementById("finalScoreText");
+    const finalMessage = document.getElementById("finalMessage");
+
+    function loadProduct(index) {
+        answerLocked = false;
+        feedbackArea.classList.add("hidden");
+        feedbackArea.classList.remove("correct-feedback", "wrong-feedback");
+        
+        currentProduct = foodLibrary[index];
+        badFoodNameSpan.innerText = currentProduct.badName;
+        badFoodEmojiSpan.innerText = currentProduct.badEmoji;
+        
+        const questionVariants = [
+            `Ты хочешь ${currentProduct.badName}. Что лучше выбрать вместо этого?`,
+            `Осторожно! ${currentProduct.badName} вкусно, но вредно. Чем заменим?`,
+            `Доктор Кот советует заменить ${currentProduct.badName}. Какой вариант полезнее?`,
+            `${currentProduct.badName} 👎🏼. Что съесть или выпить вместо?`
+        ];
+        const randomIdx = Math.floor(Math.random() * questionVariants.length);
+        catQuestionEl.innerText = questionVariants[randomIdx];
+        
+        renderOptions(currentProduct.options);
+    }
+
+    function renderOptions(options) {
+        optionsContainer.innerHTML = "";
+        options.forEach((opt) => {
+            const btn = document.createElement("button");
+            btn.className = "option-btn";
+            btn.innerHTML = `
+                <div class="option-emoji">${opt.emoji}</div>
+                <div class="option-text">${opt.text}</div>
+            `;
+            btn.addEventListener("click", () => {
+                if (answerLocked) return;
+                handleAnswer(opt.isGood, opt.explanation);
+            });
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function handleAnswer(isGood, explanation) {
+        answerLocked = true;
+        feedbackArea.classList.remove("hidden");
+        totalAnswered++;
+        
+        if (isGood) {
+            correctCount++;
+            feedbackArea.classList.add("correct-feedback");
+            feedbackArea.classList.remove("wrong-feedback");
+            feedbackEmoji.innerText = "🐱✅✨";
+            feedbackText.innerText = explanation + " 🧡";
+        } else {
+            feedbackArea.classList.add("wrong-feedback");
+            feedbackArea.classList.remove("correct-feedback");
+            feedbackEmoji.innerText = "😿💔";
+            feedbackText.innerText = explanation + " Давай в следующий раз выберем полезную замену!";
+        }
+        feedbackArea.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function nextProduct() {
+        if (!answerLocked) {
+            feedbackArea.classList.remove("hidden");
+            feedbackArea.classList.add("wrong-feedback");
+            feedbackEmoji.innerText = "🐱❓";
+            feedbackText.innerText = "Доктор Кот ждёт ответа! Нажми на один из вариантов, мяу!";
+            return;
+        }
+        if (currentIndex + 1 < totalQuestions) {
+            currentIndex++;
+            loadProduct(currentIndex);
+        } else {
+            showFinalScreen();
+        }
+    }
+
+    function showFinalScreen() {
+        quizArea.classList.add("hidden");
+        finalArea.classList.remove("hidden");
+        finalScoreText.innerText = `${correctCount} из ${totalQuestions}`;
+        let percent = Math.round((correctCount / totalQuestions) * 100);
+        let message = "";
+        if (percent === 100) message = "🎉 Супер-звезда! Ты эксперт по полезной замене! 🎉";
+        else if (percent >= 70) message = "🐱⭐ Отлично! Ты много знаешь о здоровой еде. Так держать!";
+        else if (percent >= 50) message = "😺 Хорошо! Ещё немного практики — и будет идеально!";
+        else message = "😿 Ничего страшного! Давай пройдём ещё раз и запомним полезные замены вместе!";
+        finalMessage.innerText = message;
+    }
+
+    function restartGame() {
+        currentIndex = 0;
+        correctCount = 0;
+        totalAnswered = 0;
+        answerLocked = false;
+        quizArea.classList.remove("hidden");
+        finalArea.classList.add("hidden");
+        loadProduct(0);
+    }
+
+    nextBtn.addEventListener("click", nextProduct);
+    document.getElementById("restartBtn").addEventListener("click", restartGame);
+    
+    loadProduct(0);
+</script>
+</body>
+<div style="position: fixed; top: 10px; left: 10px; z-index: 999;">
+    <a href="index.html" style="background: #FF6F3C; color: white; text-decoration: none; padding: 12px 20px; border-radius: 50px; font-weight: bold; font-size: 1rem; display: inline-block; box-shadow: 0 3px 10px rgba(0,0,0,0.2);">◀ Назад в меню</a>
+</div>
+</html>

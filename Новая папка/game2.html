@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<!-- Иконки для PWA и рабочего стола -->
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="manifest" href="manifest.json">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Доктор Кот">
+<meta name="theme-color" content="#f97316">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>🐱 Доктор Кот — Школа здоровья | Накорми пёсика</title>
+    <style>
+        * {
+            user-select: none;
+            touch-action: manipulation;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #ffd89b, #f9b83a);
+            font-family: 'Segoe UI', 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', cursive, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 12px;
+        }
+
+        .game-container {
+            max-width: 700px;
+            width: 100%;
+            background: #fffef7;
+            border-radius: 60px;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.25);
+            overflow: hidden;
+            transition: background 0.2s;
+            padding: 18px 20px 28px;
+            border: 4px solid #ffbc5e;
+        }
+
+        .screen-flash {
+            transition: background-color 0.2s ease;
+            border-radius: 45px;
+            padding: 8px;
+        }
+
+        /* Персонажи */
+        .characters {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background: #fff2df;
+            border-radius: 90px;
+            padding: 12px 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 12px rgba(0,0,0,0.1);
+        }
+
+        .character {
+            text-align: center;
+            width: 45%;
+        }
+
+        .emoji-big {
+            font-size: 80px;
+            display: inline-block;
+            filter: drop-shadow(3px 6px 8px rgba(0,0,0,0.2));
+        }
+
+        /* собачка чуть крупнее кота */
+        .dog-emojii {
+            font-size: 92px !important;
+        }
+
+        .dog-sad {
+            filter: grayscale(0.3) brightness(0.9);
+            transform: scale(0.95);
+        }
+
+        .chat-bubble {
+            background: white;
+            border-radius: 35px;
+            padding: 10px 14px;
+            margin-top: 12px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            color: #3b2a1f;
+            display: inline-block;
+            max-width: 180px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border: 1px solid #ffda9e;
+        }
+
+        /* зона еды */
+        .food-grid {
+            background: #ffefd0;
+            border-radius: 55px;
+            padding: 20px 12px;
+            margin: 15px 0;
+            min-height: 160px;
+        }
+
+        .food-items {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+        }
+
+        .food-card {
+            font-size: 64px;
+            cursor: pointer;
+            touch-action: none;
+            transition: 0.08s linear;
+            background: white;
+            padding: 12px;
+            border-radius: 50px;
+            box-shadow: 0 8px 0 #c28a4a;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100px;
+            background: #fffcf0;
+            border: 2px solid #ffc97a;
+        }
+
+        .food-card:active {
+            transform: scale(0.94);
+            box-shadow: 0 3px 0 #c28a4a;
+        }
+
+        /* комментарий */
+        .comment-section {
+            background: #fff1dd;
+            border-radius: 40px;
+            padding: 12px 16px;
+            margin: 12px 0 8px;
+            text-align: center;
+            font-weight: bold;
+            color: #b5520e;
+            border-left: 8px solid #ffb445;
+            border-right: 8px solid #ffb445;
+        }
+
+        #commentText {
+            margin: 0;
+            font-size: 1rem;
+            background: #fff5e6;
+            padding: 8px;
+            border-radius: 50px;
+        }
+
+        .status {
+            background: #d9f0b6;
+            border-radius: 40px;
+            padding: 10px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1rem;
+            margin-top: 8px;
+        }
+
+        button {
+            background: #ffa94d;
+            border: none;
+            font-size: 1.2rem;
+            padding: 12px 20px;
+            border-radius: 60px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            margin-top: 16px;
+            width: 100%;
+            box-shadow: 0 5px 0 #9b511d;
+            transition: 0.05s linear;
+            font-family: inherit;
+        }
+
+        button:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #9b511d;
+        }
+
+        @media (max-width: 550px) {
+            .food-card { font-size: 48px; width: 75px; padding: 8px; }
+            .emoji-big { font-size: 65px; }
+            .dog-emojii { font-size: 75px !important; }
+            .chat-bubble { font-size: 0.8rem; max-width: 140px; }
+            .character { width: 48%; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container" id="gameContainer">
+    <div class="screen-flash" id="flashScreen">
+        <div class="characters">
+            <div class="character">
+                <div class="emoji-big">🐱</div>
+                <div class="chat-bubble" id="catTalk">Мяу! Накорми друга!</div>
+            </div>
+            <div class="character">
+                <div class="emoji-big dog-emojii" id="dogEmoji">🐶</div>
+                <div class="chat-bubble" id="dogBubble">Гав! Я голодный!</div>
+            </div>
+        </div>
+
+        <div class="comment-section">
+            🧡 Доктор Кот говорит 🧡
+            <p id="commentText">Мой друг пёсик хочет кушать. Давай накормим его полезной едой!</p>
+        </div>
+
+        <div class="food-grid">
+            <div class="food-items" id="foodContainer"></div>
+        </div>
+        <div class="status">🍎 Полезных блюд осталось: <span id="healthyLeft">0</span></div>
+        <button id="resetGameBtn">🔄 Играть снова</button>
+    </div>
+</div>
+
+<script>
+    // ---------- Еда (обучающая для детей) ----------
+    const foodsData = [
+        // ПОЛЕЗНЫЕ
+        { emoji: "🐟", name: "рыбка",  healthy: true,  comment: "Здорово! Рыбка полезная, в ней много омега-3 для ума и сердца! 🧠🐟" },
+        { emoji: "🥦", name: "брокколи", healthy: true,  comment: "Отлично! Брокколи — зелёный супергерой! Даёт силу и витамины 💪" },
+        { emoji: "🥕", name: "морковка", healthy: true,  comment: "Хрум-хрум! Морковка делает глазки зоркими и зубки крепкими! 👀✨" },
+        { emoji: "🍎", name: "яблоко", healthy: true,  comment: "Яблочко — кладезь витаминов! Даёт энергию и хорошее настроение 🍎⚡" },
+        { emoji: "🥒", name: "огурец", healthy: true,  comment: "Свежий огурец освежает и помогает желудку работать! 🥒💚" },
+        { emoji: "🍗", name: "курица", healthy: true,  comment: "Куриный белок для сильных мышц! Расти здоровым и активным 🐔" },
+        // ВРЕДНЫЕ (с детским объяснением)
+        { emoji: "🍕", name: "пицца", healthy: false, comment: "Ой-ой! Пицца слишком жирная, от неё тяжело в животике. Лучше овощи! 😕" },
+        { emoji: "🍔", name: "бургер", healthy: false, comment: "Фастфуд даёт мало пользы, много калорий. Выбирай рыбу или салат! 🥬" },
+        { emoji: "🍫", name: "шоколад", healthy: false, comment: "Много сахара! Шоколад портит зубки и даёт плохую энергию 😞" },
+        { emoji: "🍩", name: "пончик", healthy: false, comment: "Слишком сладко и жарено! Пончики вредят фигуре и животику 🚫" },
+        { emoji: "🧁", name: "кекс", healthy: false, comment: "Кекс полон сахара и масла. От него портится настроение! Лучше фрукты 🍎" },
+        { emoji: "🍟", name: "картошка фри", healthy: false, comment: "Жирная и солёная! Фри не даёт витаминов, а живот может заболеть 🙁" },
+        { emoji: "🥤", name: "газировка", healthy: false, comment: "Очень много сахара! Газировка вредит зубкам и косточкам. Пей водичку 🥛" }
+    ];
+
+    let currentHealthyFoods = [];     // полезные, которые еще не скормлены
+    let allHealthyCount = 0;
+    let gameActive = true;
+    let winFlag = false;
+
+    const gameContainer = document.getElementById('gameContainer');
+    const flashScreen = document.getElementById('flashScreen');
+    const commentP = document.getElementById('commentText');
+    const catTalkSpan = document.getElementById('catTalk');
+    const dogEmoji = document.getElementById('dogEmoji');
+    const foodContainer = document.getElementById('foodContainer');
+    const healthyLeftSpan = document.getElementById('healthyLeft');
+
+    // Функция подсветки (зеленый/красный)
+    function setBackgroundColor(colorType) {
+        if (winFlag && colorType !== 'green') return;
+        if (colorType === 'green') {
+            flashScreen.style.backgroundColor = '#d5ffc0';
+            gameContainer.style.backgroundColor = '#eaffdd';
+        } else if (colorType === 'red') {
+            flashScreen.style.backgroundColor = '#ffded5';
+            gameContainer.style.backgroundColor = '#ffeae5';
+        } else {
+            flashScreen.style.backgroundColor = '';
+            gameContainer.style.backgroundColor = '#fffef7';
+        }
+        setTimeout(() => {
+            if (!winFlag) {
+                flashScreen.style.backgroundColor = '';
+                gameContainer.style.backgroundColor = '#fffef7';
+            } else {
+                flashScreen.style.backgroundColor = '#dcffc2';
+                gameContainer.style.backgroundColor = '#fff8e7';
+            }
+        }, 500);
+    }
+
+    function updateCounter() {
+        healthyLeftSpan.innerText = currentHealthyFoods.length;
+        if (currentHealthyFoods.length === 0 && !winFlag && allHealthyCount > 0) {
+            winGame();
+        }
+    }
+
+    function winGame() {
+        if (winFlag) return;
+        winFlag = true;
+        gameActive = false;
+        setBackgroundColor('green');
+        commentP.innerHTML = "🏆✨ ПОБЕДА! ✨🏆<br>Ты накормил пёсика только полезной едой! Доктор Кот говорит: ты молодец! 🎉";
+        catTalkSpan.innerText = "Ура! Теперь ты знаешь, что полезно!";
+        dogEmoji.innerText = "🐶🥳";
+        const dogBubble = document.getElementById('dogBubble');
+        if (dogBubble) dogBubble.innerText = "Спасибо! Я здоров и счастлив! ❤️";
+        // отключаем перетаскивание оставшейся еды
+        document.querySelectorAll('.food-card').forEach(card => {
+            card.style.opacity = '0.6';
+            card.style.cursor = 'default';
+        });
+    }
+
+    // Анимация радости/грусти собачки
+    function happyDog() {
+        dogEmoji.classList.remove('dog-sad');
+        dogEmoji.style.transform = 'scale(1.1)';
+        setTimeout(() => { if(!winFlag) dogEmoji.style.transform = ''; }, 200);
+        const bubble = document.getElementById('dogBubble');
+        if(bubble) bubble.innerText = "Гав! Вкусно и полезно! 🐶💚";
+    }
+    function sadDog() {
+        dogEmoji.classList.add('dog-sad');
+        const bubble = document.getElementById('dogBubble');
+        if(bubble) bubble.innerText = ":( Ой, животик болит... давай полезное!";
+        setTimeout(() => {
+            if(!winFlag) dogEmoji.classList.remove('dog-sad');
+            if(bubble && !winFlag) bubble.innerText = "Жду полезной еды!";
+        }, 800);
+    }
+
+    // КОРМЛЕНИЕ
+    function feedDog(cardElement, foodObj) {
+        if (!gameActive) return false;
+
+        if (foodObj.healthy) {
+            const index = currentHealthyFoods.findIndex(f => f.emoji === foodObj.emoji);
+            if (index === -1) return false; // уже скормлено
+            currentHealthyFoods.splice(index, 1);
+            setBackgroundColor('green');
+            commentP.innerHTML = "🐱✔️ " + foodObj.comment;
+            catTalkSpan.innerText = "Отлично! Продолжай в том же духе! 💚";
+            happyDog();
+            if (cardElement && cardElement.remove) cardElement.remove();
+            updateCounter();
+            return true;
+        } else {
+            // вредная еда — не исчезает, обучающий момент
+            setBackgroundColor('red');
+            commentP.innerHTML = "🐱❌ " + foodObj.comment + " Выбери полезную еду!";
+            catTalkSpan.innerText = "Осторожно! Это вредно. Давай рыбу, овощи или курочку!";
+            sadDog();
+            return false;
+        }
+    }
+
+    // ----- Обработчики для мыши и пальцев (телефон) -----
+    function attachDragEvents(card, foodData) {
+        // Для мыши
+        card.setAttribute('draggable', 'true');
+        card.addEventListener('dragstart', (e) => {
+            if (!gameActive) { e.preventDefault(); return false; }
+            e.dataTransfer.setData('text/plain', JSON.stringify(foodData));
+            e.dataTransfer.effectAllowed = 'copy';
+            card.style.opacity = '0.6';
+        });
+        card.addEventListener('dragend', () => { card.style.opacity = ''; });
+
+        // ДЛЯ ТЕЛЕФОНА (touch) — главное!
+        let touchStartX, touchStartY;
+        card.addEventListener('touchstart', (e) => {
+            if (!gameActive) return;
+            e.preventDefault();
+            const touch = e.touches[0];
+            touchStartX = touch.clientX;
+            touchStartY = touch.clientY;
+            card.style.transform = 'scale(0.94)';
+            window.draggedFood = { ...foodData, card: card };
+        });
+        card.addEventListener('touchmove', (e) => {
+            if (!window.draggedFood) return;
+            e.preventDefault();
+            // небольшая визуальная обратная связь
+        });
+        card.addEventListener('touchend', (e) => {
+            if (!window.draggedFood) {
+                card.style.transform = '';
+                return;
+            }
+            e.preventDefault();
+            const touchEnd = e.changedTouches[0];
+            const targetUnder = document.elementFromPoint(touchEnd.clientX, touchEnd.clientY);
+            const isOnDog = targetUnder && (targetUnder.closest('.character') || targetUnder.id === 'dogEmoji' || targetUnder.closest('.dog-emojii'));
+            if (isOnDog && window.draggedFood) {
+                feedDog(window.draggedFood.card, {
+                    emoji: window.draggedFood.emoji,
+                    healthy: window.draggedFood.healthy,
+                    comment: window.draggedFood.comment,
+                    name: window.draggedFood.name
+                });
+            }
+            card.style.transform = '';
+            window.draggedFood = null;
+        });
+    }
+
+    // Построение игрового поля
+    function buildGame() {
+        foodContainer.innerHTML = '';
+        const healthyList = foodsData.filter(f => f.healthy === true);
+        allHealthyCount = healthyList.length;
+        currentHealthyFoods = healthyList.map(f => ({ ...f }));
+        winFlag = false;
+        gameActive = true;
+        updateCounter();
+
+        commentP.innerHTML = "🐟 Перетащи полезную еду на пёсика! Он будет здоровым и весёлым!";
+        catTalkSpan.innerText = "Мой друг пёсик очень хочет кушать. Давай накормим его полезностями!";
+        dogEmoji.innerText = "🐶";
+        dogEmoji.classList.remove('dog-sad');
+        dogEmoji.style.transform = '';
+        const dogBubble = document.getElementById('dogBubble');
+        if(dogBubble) dogBubble.innerText = "Гав! Жду полезную еду!";
+        setBackgroundColor('neutral');
+
+        // Перемешиваем
+        const shuffled = [...foodsData];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+
+        shuffled.forEach(food => {
+            const card = document.createElement('div');
+            card.className = 'food-card';
+            card.innerText = food.emoji;
+            const foodData = {
+                emoji: food.emoji,
+                healthy: food.healthy,
+                comment: food.comment,
+                name: food.name
+            };
+            attachDragEvents(card, foodData);
+            foodContainer.appendChild(card);
+        });
+
+        // Зона сброса для мыши (dog)
+        const dropZoneDog = document.getElementById('dogEmoji');
+        const dogContainerDiv = document.querySelector('.character:last-child');
+        const dropTargets = [dropZoneDog, dogContainerDiv];
+        dropTargets.forEach(zone => {
+            if(zone) {
+                zone.addEventListener('dragover', (e) => e.preventDefault());
+                zone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    if (!gameActive) return;
+                    const rawData = e.dataTransfer.getData('text/plain');
+                    if (!rawData) return;
+                    try {
+                        const data = JSON.parse(rawData);
+                        const targetCard = [...document.querySelectorAll('.food-card')].find(card => card.innerText === data.emoji);
+                        if (targetCard) {
+                            feedDog(targetCard, {
+                                emoji: data.emoji,
+                                healthy: data.healthy,
+                                comment: data.comment,
+                                name: data.name
+                            });
+                        }
+                    } catch(err) {}
+                });
+            }
+        });
+    }
+
+    function resetGame() {
+        buildGame();
+        window.draggedFood = null;
+        gameActive = true;
+        winFlag = false;
+        setBackgroundColor('neutral');
+        dogEmoji.classList.remove('dog-sad');
+    }
+
+    buildGame();
+    document.getElementById('resetGameBtn').addEventListener('click', resetGame);
+</script>
+</body>
+<div style="position: fixed; top: 10px; left: 10px; z-index: 999;">
+    <a href="index.html" style="background: #FF6F3C; color: white; text-decoration: none; padding: 12px 20px; border-radius: 50px; font-weight: bold; font-size: 1rem; display: inline-block; box-shadow: 0 3px 10px rgba(0,0,0,0.2);">◀ Назад в меню</a>
+</div>
+</html>

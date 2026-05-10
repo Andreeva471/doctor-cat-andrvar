@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<!-- Иконки для PWA и рабочего стола -->
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="manifest" href="manifest.json">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Доктор Кот">
+<meta name="theme-color" content="#f97316">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>😺 Супер-прыжок котика</title>
+<style>
+    * {
+        user-select: none;
+        touch-action: manipulation;
+    }
+    body {
+        margin: 0;
+        min-height: 100vh;
+        background: linear-gradient(145deg, #2b734b, #1b4f32);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: 'Segoe UI', 'Comic Neue', 'Comic Sans MS', cursive;
+        padding: 10px;
+    }
+    .game-container {
+        background: #fffef5;
+        border-radius: 40px;
+        padding: 15px;
+        box-shadow: 0 20px 35px rgba(0,0,0,0.4);
+        width: 100%;
+        max-width: 500px;
+    }
+    canvas {
+        display: block;
+        margin: 0 auto;
+        border-radius: 30px;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.25);
+        cursor: pointer;
+        background: #d6f0ff;
+        width: 100%;
+        height: auto;
+    }
+    .info-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 15px;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    .score-box {
+        background: #2c4b2a;
+        padding: 5px 15px;
+        border-radius: 50px;
+        color: #ffefb0;
+        font-weight: bold;
+        font-size: 20px;
+        font-family: monospace;
+        box-shadow: inset 0 -2px 0 #1e2e1c, 0 4px 0 #1e2e1c;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    .score-box span:first-child {
+        font-size: 14px;
+        background: #f5b642;
+        padding: 4px 12px;
+        border-radius: 40px;
+        color: #2a2b16;
+    }
+    .hint {
+        background: #fff0d8;
+        border-radius: 50px;
+        padding: 5px 15px;
+        font-size: 14px;
+        font-weight: bold;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+    .hint span {
+        background: #2d3748;
+        color: white;
+        padding: 4px 12px;
+        border-radius: 40px;
+        font-family: monospace;
+    }
+    button {
+        background: #f5b642;
+        border: none;
+        font-size: 16px;
+        font-weight: bold;
+        font-family: inherit;
+        padding: 6px 20px;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: 0.07s linear;
+        box-shadow: 0 4px 0 #b4622a;
+        color: #2c2416;
+    }
+    button:active {
+        transform: translateY(2px);
+        box-shadow: 0 2px 0 #b4622a;
+    }
+    .back-btn {
+        position: fixed;
+        top: 10px;
+        left: 10px;
+        background: #FF6F3C;
+        color: white;
+        text-decoration: none;
+        padding: 8px 16px;
+        border-radius: 40px;
+        font-weight: bold;
+        font-size: 14px;
+        display: inline-block;
+        box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+        z-index: 1000;
+    }
+    @media (max-width: 550px) {
+        .game-container { padding: 10px; }
+        .score-box { font-size: 16px; padding: 4px 12px; }
+        .score-box span:first-child { font-size: 11px; padding: 3px 10px; }
+        .hint { font-size: 11px; padding: 4px 10px; }
+        .hint span { padding: 3px 8px; font-size: 11px; }
+        button { font-size: 13px; padding: 5px 15px; }
+        .back-btn { font-size: 12px; padding: 6px 12px; top: 8px; left: 8px; }
+    }
+</style>
+</head>
+<body>
+<div class="game-container">
+    <canvas id="gameCanvas" width="480" height="280"></canvas>
+    <div class="info-bar">
+        <div class="score-box">
+            <span>🍎 Очки</span>
+            <span id="scoreDisplay">0</span>
+        </div>
+        <div class="hint">
+            😺 Прыжок: <span>␣ / 👆</span>
+        </div>
+        <button id="resetButton">🌟 Заново</button>
+    </div>
+</div>
+<a href="index.html" class="back-btn">◀ Назад</a>
+
+<script>
+    (function(){
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        const GROUND_Y = 240;
+        const CAT_SIZE = 52;
+        
+        let gameActive = true;
+        let score = 0;
+        let frame = 0;
+        let victoryFlag = false;
+        
+        let encouragementMessages = ["😊 Так держать!", "🍎 Вкусно!", "🐱 Ты супер!", "⭐ Ещё немного!", "💪 Ты справишься!", "🌈 Здорово!", "🏆 Лучший!", "🌸 Молодец!", "🥇 Чемпион!", "😺 Умничка!", "🍏 Здоровье!", "✨ Ты звёздочка!", "🎉 Отлично!", "💚 Так держать!", "🌟 Ты на высоте!"];
+        let floatingMessages = [];
+        
+        const cat = {
+            x: 60,
+            y: GROUND_Y - CAT_SIZE,
+            w: CAT_SIZE,
+            h: CAT_SIZE,
+            vy: 0,
+            gravity: 0.55,
+            jumpPower: -11.5,
+            grounded: true
+        };
+        
+        let enemies = [];
+        let spawnTimer = 0;
+        let baseSpawnDelay = 65;
+        
+        const HEALTHY = "good";
+        const BAD = "bad";
+        
+        const healthyFoods = [
+            { emoji: "🍎", points: 10, color: "#e65545" },
+            { emoji: "🥕", points: 8, color: "#f7a341" },
+            { emoji: "🥦", points: 12, color: "#6cb24a" },
+            { emoji: "🍓", points: 9, color: "#e0487a" },
+            { emoji: "🍌", points: 7, color: "#f3e35c" }
+        ];
+        
+        const junkFoods = [
+            { emoji: "🍟", name: "вредная еда", color: "#e0af3a" },
+            { emoji: "🍔", name: "вредная еда", color: "#c28b54" },
+            { emoji: "🍩", name: "вредная еда", color: "#eabc9e" },
+            { emoji: "🍬", name: "вредная еда", color: "#f6da8a" }
+        ];
+        
+        function randomFrom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+        
+        function spawnItem() {
+            const isHealthy = Math.random() < 0.6;
+            let type, data, points = 0, emoji, color;
+            if (isHealthy) {
+                type = HEALTHY;
+                data = randomFrom(healthyFoods);
+                points = data.points;
+                emoji = data.emoji;
+                color = data.color;
+            } else {
+                type = BAD;
+                data = randomFrom(junkFoods);
+                emoji = data.emoji;
+                color = data.color;
+            }
+            const size = 30;
+            enemies.push({
+                x: canvas.width,
+                y: GROUND_Y - size + 4,
+                w: size,
+                h: size,
+                type: type,
+                emoji: emoji,
+                color: color,
+                points: points
+            });
+        }
+        
+        function addEncouragement() {
+            if (!gameActive) return;
+            floatingMessages.push({
+                text: randomFrom(encouragementMessages),
+                x: cat.x + 15,
+                y: cat.y - 10,
+                life: 70
+            });
+        }
+        
+        function updateUI() { document.getElementById('scoreDisplay').innerText = Math.floor(score); }
+        
+        function catJump() {
+            if (!gameActive) return;
+            if (cat.y + cat.h >= GROUND_Y - 6 && cat.vy >= -0.5) {
+                cat.vy = cat.jumpPower;
+                cat.grounded = false;
+            }
+        }
+        
+        function updateCatPhysics() {
+            cat.vy += cat.gravity;
+            cat.y += cat.vy;
+            if (cat.y + cat.h >= GROUND_Y) {
+                cat.y = GROUND_Y - cat.h;
+                cat.vy = 0;
+                cat.grounded = true;
+            }
+            if (cat.y < 0) { cat.y = 0; if (cat.vy < 0) cat.vy = 0; }
+        }
+        
+        function updateEnemies() {
+            for (let i = 0; i < enemies.length; i++) {
+                const e = enemies[i];
+                e.x -= 4.2;
+                if (gameActive && cat.x < e.x + e.w && cat.x + cat.w > e.x && cat.y < e.y + e.h && cat.y + cat.h > e.y) {
+                    if (e.type === HEALTHY) {
+                        score += e.points;
+                        updateUI();
+                        enemies.splice(i,1);
+                        i--;
+                        if (Math.floor(score) % 50 === 0 && score > 0) addEncouragement();
+                    } else {
+                        gameActive = false;
+                        return;
+                    }
+                    continue;
+                }
+                if (e.x + e.w < 0) { enemies.splice(i,1); i--; }
+            }
+        }
+        
+        function handleSpawning() {
+            if (!gameActive) return;
+            if (spawnTimer <= 0) {
+                spawnItem();
+                let dynamicDelay = Math.max(45, baseSpawnDelay - Math.floor(score / 200));
+                spawnTimer = dynamicDelay + Math.floor(Math.random() * 12) - 4;
+                if (spawnTimer < 40) spawnTimer = 40;
+            } else { spawnTimer--; }
+        }
+        
+        function updateFloatingMessages() {
+            for (let i=0; i<floatingMessages.length; i++) {
+                floatingMessages[i].life--;
+                floatingMessages[i].y -= 0.6;
+                if (floatingMessages[i].life <= 0) { floatingMessages.splice(i,1); i--; }
+            }
+        }
+        
+        function drawBackground() {
+            const grad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+            grad.addColorStop(0, "#cceeff");
+            grad.addColorStop(0.7, "#f5e6d3");
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, canvas.width, GROUND_Y);
+            ctx.fillStyle = "#9fd37a";
+            ctx.fillRect(0, GROUND_Y, canvas.width, canvas.height - GROUND_Y + 8);
+            ctx.fillStyle = "#7cba57";
+            for(let i=0;i<12;i++) ctx.fillRect(i*55, GROUND_Y-4, 25, 6);
+        }
+        
+        function drawCatEmoji() {
+            ctx.shadowBlur = 3;
+            ctx.font = `${CAT_SIZE}px "Segoe UI Emoji", "Apple Color Emoji"`;
+            ctx.fillStyle = "#f3b33d";
+            ctx.fillText("😺", cat.x, cat.y + CAT_SIZE-6);
+            if (!cat.grounded) ctx.fillText("😸", cat.x, cat.y + CAT_SIZE-6);
+            ctx.shadowBlur = 0;
+        }
+        
+        function drawFood(e) {
+            ctx.shadowBlur = 2;
+            ctx.fillStyle = e.color;
+            ctx.beginPath();
+            ctx.roundRect(e.x, e.y, e.w, e.h, 8);
+            ctx.fill();
+            ctx.font = `${e.w-6}px "Segoe UI Emoji"`;
+            ctx.fillStyle = "#2c2319";
+            ctx.fillText(e.emoji, e.x+5, e.y+e.h-6);
+            ctx.shadowBlur = 0;
+        }
+        
+        function drawFloatingMessages() {
+            for (let msg of floatingMessages) {
+                ctx.font = "bold 16px 'Segoe UI'";
+                ctx.fillStyle = "#d4472f";
+                ctx.fillText(msg.text, msg.x, msg.y);
+                ctx.fillStyle = "#ffefb0";
+                ctx.fillText(msg.text, msg.x-1, msg.y-1);
+            }
+        }
+        
+        function checkVictory() {
+            if (score >= 600 && gameActive && !victoryFlag) {
+                gameActive = false;
+                victoryFlag = true;
+            }
+        }
+        
+        function drawEnding() {
+            if (victoryFlag && !gameActive) {
+                ctx.font = "bold 24px 'Segoe UI'";
+                ctx.fillStyle = "#f5b042";
+                ctx.fillText("🏆 ПОБЕДА!", canvas.width/2-70, 70);
+                ctx.font = "16px cursive";
+                ctx.fillStyle = "#3b732a";
+                ctx.fillText("Ты супер-котик!", canvas.width/2-70, 110);
+            } else if (!gameActive && !victoryFlag) {
+                ctx.font = "bold 22px 'Segoe UI'";
+                ctx.fillStyle = "#c1422e";
+                ctx.fillText("😿 Вредная еда...", canvas.width/2-90, 70);
+                ctx.font = "14px monospace";
+                ctx.fillStyle = "#2b722b";
+                ctx.fillText("Попробуй ещё!", canvas.width/2-60, 110);
+            }
+        }
+        
+        function updateGame() {
+            if (!gameActive) return;
+            updateCatPhysics();
+            updateEnemies();
+            handleSpawning();
+            updateFloatingMessages();
+            checkVictory();
+        }
+        
+        function resetGame() {
+            gameActive = true;
+            victoryFlag = false;
+            score = 0;
+            enemies = [];
+            floatingMessages = [];
+            cat.y = GROUND_Y - CAT_SIZE;
+            cat.vy = 0;
+            cat.grounded = true;
+            spawnTimer = 10;
+            updateUI();
+        }
+        
+        function draw() {
+            drawBackground();
+            for (let e of enemies) drawFood(e);
+            drawCatEmoji();
+            drawFloatingMessages();
+            drawEnding();
+            ctx.font = "bold 18px monospace";
+            ctx.fillStyle = "#356f2b";
+            ctx.fillText("🍎 "+Math.floor(score), canvas.width-60, 35);
+        }
+        
+        let encouragementTimer = 0;
+        function addRandomEncouragement() {
+            if (!gameActive) return;
+            if (encouragementTimer <= 0 && score > 15) {
+                if (Math.random() < 0.2) addEncouragement();
+                encouragementTimer = 180;
+            } else { encouragementTimer--; }
+        }
+        
+        function gameLoop() {
+            updateGame();
+            addRandomEncouragement();
+            draw();
+            frame++;
+            requestAnimationFrame(gameLoop);
+        }
+        
+        function bindEvents() {
+            // Прыжок по пробелу и стрелке вверх (для компьютера)
+            window.addEventListener("keydown", (e) => {
+                if (e.code === "Space" || e.code === "ArrowUp") {
+                    e.preventDefault();
+                    catJump();
+                }
+                // Кнопка R для рестарта (удобно на компе)
+                if (e.code === "KeyR") {
+                    e.preventDefault();
+                    resetGame();
+                }
+            });
+            // Прыжок по клику мыши
+            canvas.addEventListener("click", (e) => {
+                e.preventDefault();
+                catJump();
+            });
+            // Прыжок по тапу на телефоне
+            canvas.addEventListener("touchstart", (e) => {
+                e.preventDefault();
+                catJump();
+            });
+            document.getElementById("resetButton").addEventListener("click", () => {
+                resetGame();
+            });
+        }
+        
+        if (!CanvasRenderingContext2D.prototype.roundRect) {
+            CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+                if (w < 2*r) r = w/2;
+                if (h < 2*r) r = h/2;
+                this.moveTo(x+r, y);
+                this.lineTo(x+w-r, y);
+                this.quadraticCurveTo(x+w, y, x+w, y+r);
+                this.lineTo(x+w, y+h-r);
+                this.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+                this.lineTo(x+r, y+h);
+                this.quadraticCurveTo(x, y+h, x, y+h-r);
+                this.lineTo(x, y+r);
+                this.quadraticCurveTo(x, y, x+r, y);
+                return this;
+            };
+        }
+        
+        resetGame();
+        bindEvents();
+        gameLoop();
+    })();
+</script>
+</body>
+</html>

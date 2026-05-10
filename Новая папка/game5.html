@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<!-- Иконки для PWA и рабочего стола -->
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="manifest" href="manifest.json">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Доктор Кот">
+<meta name="theme-color" content="#f97316">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Доктор Кот: Путь в школу | Метаболическая игра</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(145deg, #1b5e2a, #0c3818);
+            font-family: 'Segoe UI', 'Comic Neue', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .game-container {
+            max-width: 800px;
+            width: 100%;
+            background: #fff7ef;
+            border-radius: 56px;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.4);
+            overflow: hidden;
+        }
+
+        /* карта пути — только иконки */
+        .roadmap {
+            background: #d9e6b3;
+            padding: 16px 20px;
+            border-bottom: 4px solid #c2a25b;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .road-stops {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: nowrap;
+        }
+
+        .stop {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            background: #fdf8e0;
+            border-radius: 60px;
+            padding: 8px 12px;
+            min-width: 60px;
+            transition: all 0.2s;
+            border: 2px solid #bda46b;
+        }
+
+        .stop.active {
+            background: #ffec80;
+            border: 3px solid #f5a623;
+            transform: scale(1.05);
+            box-shadow: 0 0 0 3px #ffd966;
+        }
+
+        .stop.completed {
+            background: #9bc47b;
+            border-color: #4c7a2a;
+        }
+
+        .stop-emoji {
+            font-size: 32px;
+        }
+
+        .arrow {
+            font-size: 24px;
+            color: #6b4c2c;
+        }
+
+        /* кот-путешественник */
+        .travel-cat {
+            background: #fce2b4;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 2px solid #ffbc6e;
+        }
+
+        .cat-walk {
+            font-size: 48px;
+            transition: 0.2s;
+        }
+
+        .location-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #7a4316;
+        }
+
+        /* панель статов */
+        .stats {
+            background: #2d4a2a;
+            color: #f9eec1;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            background: #1e331c;
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+
+        /* игровая зона */
+        .gameplay {
+            padding: 24px;
+        }
+
+        .scenario-box {
+            background: #fdf2e0;
+            border-radius: 40px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 12px solid #ff9f4a;
+        }
+
+        .scenario-text {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .opt-btn {
+            background: white;
+            border: 2px solid #e7ca9c;
+            border-radius: 100px;
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.06s linear;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .opt-btn:active {
+            transform: scale(0.98);
+            background: #fff0dd;
+        }
+
+        .opt-emoji {
+            font-size: 28px;
+        }
+
+        .feedback {
+            background: #d9efd3;
+            border-radius: 28px;
+            padding: 16px;
+            margin-top: 20px;
+            display: none;
+            border-left: 8px solid #4f8a3e;
+        }
+
+        .next-btn {
+            background: #ffa559;
+            border: none;
+            width: 100%;
+            padding: 14px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 60px;
+            margin-top: 20px;
+            cursor: pointer;
+            color: #2c2b1f;
+            transition: 0.05s;
+        }
+
+        .next-btn:active {
+            transform: translateY(3px);
+        }
+
+        .reset {
+            background: #9b7b4c;
+            color: white;
+            margin-top: 12px;
+        }
+
+        @media (max-width: 600px) {
+            .stop { padding: 4px 8px; min-width: 50px; }
+            .stop-emoji { font-size: 24px; }
+            .scenario-text { font-size: 1rem; }
+            .opt-btn { padding: 8px 12px; font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <!-- Дорога с остановками (только иконки) -->
+    <div class="roadmap">
+        <div class="road-stops" id="roadStops"></div>
+    </div>
+
+    <!-- Кот в пути -->
+    <div class="travel-cat">
+        <div class="cat-walk" id="catEmoji">🐱🚶</div>
+        <div class="location-name" id="locationLabel">Дом</div>
+    </div>
+
+    <!-- Параметры здоровья -->
+    <div class="stats">
+        <div class="stat">⚡ Энергия: <span id="energyVal">50</span></div>
+        <div class="stat">🧠 Дофамин: <span id="dopaVal">50</span></div>
+        <div class="stat">❤️ Метаболизм: <span id="metaVal">45</span></div>
+        <div class="stat">🍟 Жир.риск: <span id="fatVal">0</span>%</div>
+    </div>
+
+    <!-- Игровая область -->
+    <div class="gameplay" id="gameplayArea"></div>
+</div>
+
+<script>
+    // ------------------- СЦЕНАРИИ: ШКОЛЬНЫЕ + ПРОГРЕСС -------------------
+    const locations = [
+        { name: "🏠 Дома", catPos: "🐱🏠", icon: "🏠" },
+        { name: "🚶 По пути в школу", catPos: "🐱🚶‍♂️🌳", icon: "🚶‍♂️" },
+        { name: "🍽️ Школьная столовая", catPos: "🐱🍽️", icon: "🍽️" },
+        { name: "📚 На уроке (стресс)", catPos: "🐱📚😰", icon: "📚" },
+        { name: "🏃 Физкультура", catPos: "🐱⚽", icon: "⚽" },
+        { name: "🏡 После школы (домашка)", catPos: "🐱📖✏️", icon: "📖" },
+        { name: "👥 С друзьями в парке", catPos: "🐱👫🍎", icon: "👫" },
+        { name: "🏆 ФИНИШ: Школа здоровья", catPos: "🐱🏆🎓", icon: "🏆" }
+    ];
+
+    const scenarios = [
+        {
+            text: "🌅 Утро перед школой. Ты проспал 15 минут. Что делаешь?",
+            options: [
+                { emoji: "🥐☕", text: "Быстрый круассан + сладкий чай", stats: { energy: -5, dopamine: 10, metabolism: -2, fat: 2 }, comment: "Простой сахар + жир = бодрость на 30 мин, потом апатия. Поджелудочная в стрессе." },
+                { emoji: "🥣🍳", text: "Овсянка + яйцо (5 минут)", stats: { energy: 15, dopamine: 5, metabolism: 3, fat: -1 }, comment: "Клетчатка + белок дают ровную энергию до обеда. Учёба идёт легче!" },
+                { emoji: "🍎🥜", text: "Яблоко + горсть орехов по пути", stats: { energy: 8, dopamine: 3, metabolism: 1, fat: -1 }, comment: "Мини-завтрак лучше, чем ничего. Мозг получит глюкозу без скачков." },
+                { emoji: "😴❌", text: "Вообще не ем, посплю лишние 10 мин", stats: { energy: -12, dopamine: -5, metabolism: -4, fat: 3 }, comment: "Грелин (гормон голода) зашкалит в обед, съешь больше чем надо." }
+            ]
+        },
+        {
+            text: "🚸 По пути в школу — киоск с шаурмой и сладкой выпечкой. Друзья зовут перекусить. Твои действия?",
+            options: [
+                { emoji: "🌯🥤", text: "Беру шаурму и газировку", stats: { energy: -8, dopamine: 18, metabolism: -3, fat: 5 }, comment: "Трансжиры + сироп — инсулиновые качели. К 3 уроку голод сожрёт внимание." },
+                { emoji: "🍌🥛", text: "Покупаю банан и кефир", stats: { energy: 10, dopamine: 6, metabolism: 2, fat: -1 }, comment: "Быстро, дёшево, есть клетчатка и белок. Мозг скажет спасибо." },
+                { emoji: "💪🚶", text: "Говорю «нет», иду дальше, у меня свой перекус (яблоко+зерновой батончик)", stats: { energy: 5, dopamine: 8, metabolism: 2, fat: -2 }, comment: "Умение отказаться — навык силы воли без лишений." },
+                { emoji: "🍩🍩", text: "Покупаю два пончика — очень хочется сладкого после стресса", stats: { energy: -10, dopamine: 20, metabolism: -5, fat: 6 }, comment: "Дофаминовая ловушка: сладкое → выброс дофамина → потом спад и желание ещё." }
+            ]
+        },
+        {
+            text: "🍲 Обед. В столовой — выбор: картошка фри с сосиской, гречка с котлетой, или салат с курицей. Что выбираешь?",
+            options: [
+                { emoji: "🍟🌭", text: "Картошка фри + сосиска + кетчуп", stats: { energy: -5, dopamine: 15, metabolism: -3, fat: 4 }, comment: "Жареное + переработанное мясо → вялость после обеда." },
+                { emoji: "🍚🍗", text: "Гречка, куриная котлета, витаминный салат", stats: { energy: 12, dopamine: 6, metabolism: 3, fat: -2 }, comment: "Отличный школьный обед: медленные углеводы + белок + клетчатка." },
+                { emoji: "🥗🐟", text: "Салат, рыбу + цельнозерновой хлебец", stats: { energy: 10, dopamine: 7, metabolism: 4, fat: -2 }, comment: "Омега-3 улучшает память, идеально перед контрольной." },
+                { emoji: "🍕🥤", text: "Пицца и сок из пакета", stats: { energy: -2, dopamine: 12, metabolism: -1, fat: 3 }, comment: "Сок = сахар без клетчатки. Плюс пицца — вредный жир." }
+            ]
+        },
+        {
+            text: "📝 Контрольная по математике. Стресс зашкаливает, рука тянется к шоколадке из рюкзака. Как поступишь?",
+            options: [
+                { emoji: "🍫😰", text: "Съем шоколадку, чтобы успокоиться", stats: { energy: -6, dopamine: 18, metabolism: -2, fat: 3 }, comment: "Дофамин на 20 минут, потом падение сахара и ещё больше тревоги." },
+                { emoji: "💧🧘", text: "Выпью воды, сделаю 5 глубоких вдохов, отложу сладкое", stats: { energy: 5, dopamine: 10, metabolism: 2, fat: -1 }, comment: "Вода и дыхание снижают кортизол без сахарного удара. Отличный копинг!" },
+                { emoji: "🍌🧠", text: "Съем банан (лежит с собой) — он быстро даст глюкозу", stats: { energy: 8, dopamine: 5, metabolism: 1, fat: 0 }, comment: "Фруктоза + клетчатка = плавный подъём сахара, мозг работает." },
+                { emoji: "🦷🚫", text: "Ничего, потерплю до дома", stats: { energy: -8, dopamine: -4, metabolism: -2, fat: 1 }, comment: "Долгий голод усилит стресс и вечером сорвёшься на фастфуд." }
+            ]
+        },
+        {
+            text: "⚽ На физре все бегут кросс. Ты сильно устал. Твоя стратегия?",
+            options: [
+                { emoji: "🛑😮‍💨", text: "Сойду с дистанции, сяду на лавку", stats: { energy: -5, dopamine: -3, metabolism: -3, fat: 2 }, comment: "Потеря возможности укрепить сердце и снизить инсулин." },
+                { emoji: "🏃‍♂️💪", text: "Пробегу медленно, но всю дистанцию", stats: { energy: 12, dopamine: 14, metabolism: 6, fat: -3 }, comment: "Аэробная нагрузка повышает чувствительность к инсулину на 24 часа!" },
+                { emoji: "🚶🍃", text: "Быстрая ходьба вместо бега, но до финиша", stats: { energy: 8, dopamine: 8, metabolism: 3, fat: -2 }, comment: "Ходьба тоже снижает кортизол и жир на животе." },
+                { emoji: "🥤🛌", text: "Скажу, что болит голова, буду сидеть в телефоне", stats: { energy: -10, dopamine: -8, metabolism: -4, fat: 2 }, comment: "Отсутствие движения замедляет метаболизм на целый день." }
+            ]
+        },
+        {
+            text: "🏡 Ты дома. Очень много уроков, хочется лечь и залипнуть в ютуб со сладостями. Что выберешь?",
+            options: [
+                { emoji: "🍪📱", text: "Печенье + 30 мин тикток", stats: { energy: -12, dopamine: 18, metabolism: -3, fat: 5 }, comment: "Дофамин быстро садится, потом апатия и прокрастинация." },
+                { emoji: "🍵📚", text: "Заварю чай, сделаю 15 мин уроков, потом перерыв на прогулку", stats: { energy: 8, dopamine: 10, metabolism: 2, fat: -1 }, comment: "Помодоро-метод снижает стресс и переедание от скуки." },
+                { emoji: "🍎🧘", text: "Отдохну 10 минут с яблоком и растяжкой, потом сяду за стол", stats: { energy: 10, dopamine: 9, metabolism: 2, fat: -1 }, comment: "Микропаузы сохраняют продуктивность и баланс дофамина." },
+                { emoji: "🍕🍕", text: "Закажу пиццу, всё равно устал", stats: { energy: -10, dopamine: 22, metabolism: -4, fat: 6 }, comment: "Дофамин от доставки + жир → привыкание. Замкнутый круг." }
+            ]
+        },
+        {
+            text: "👥 Друзья зовут в парк, все покупают мороженое и чипсы. Твоё решение?",
+            options: [
+                { emoji: "🍦🍟", text: "Беру мороженое + чипсы как все", stats: { energy: -5, dopamine: 16, metabolism: -3, fat: 4 }, comment: "Кол-во сахара и соли зашкаливает, задерживает воду и разгоняет аппетит." },
+                { emoji: "🍧🥗", text: "Возьму фруктовый сорбет (без сливок) и  морковные палочки", stats: { energy: 5, dopamine: 6, metabolism: 1, fat: -1 }, comment: "Умный компромисс: вкусно и не разрушает метаболизм." },
+                { emoji: "💧🍎", text: "Я принёс своё яблоко и ягоды, буду с друзьями", stats: { energy: 8, dopamine: 5, metabolism: 2, fat: -2 }, comment: "Социальное давление ≠ надо есть вредности. Ты сильнее!" },
+                { emoji: "🍪🍪", text: "Возьму две порции, сегодня же праздник", stats: { energy: -12, dopamine: 24, metabolism: -5, fat: 7 }, comment: "Сверхвкусная еда перебивает сигналы сытости. Вечером захочется ещё." }
+            ]
+        },
+        {
+            text: "🏁 Ты пришёл в «Школу здоровья»! Доктор Кот подводит итог твоего пути. Главный секрет стройной и энергичной жизни — это...",
+            options: [
+                { emoji: "⚖️😣", text: "Жесткие диеты и голодание", stats: { energy: -10, dopamine: -12, metabolism: -8, fat: 5 }, comment: "Диеты ломают метаболизм, 95% людей возвращают вес + бонус." },
+                { emoji: "🧠🔄", text: "Понимание своих гормонов: сон, белок, движение, дофаминовые паузы", stats: { energy: 18, dopamine: 20, metabolism: 15, fat: -8 }, comment: "ТЫ ПОБЕДИЛ! Метаболическая грамотность — это суперсила на всю жизнь." },
+                { emoji: "💊🏃", text: "Жиросжигатели и изнурительные тренировки", stats: { energy: -15, dopamine: -5, metabolism: -2, fat: 2 }, comment: "Кортизол растёт, жир не уходит. Мифы не работают." },
+                { emoji: "🧬😔", text: "Это у меня генетика, ничего не сделать", stats: { energy: -5, dopamine: -10, metabolism: -3, fat: 3 }, comment: "Генетика влияет на распределение жира, но не на энергобаланс. Меняя привычки, меняешь экспрессию генов." }
+            ]
+        }
+    ];
+
+    let currentLoc = 0;
+    let stats = { energy: 50, dopamine: 50, metabolism: 45, fat: 0 };
+    let waitingNext = false;
+
+    function updateStatsUI() {
+        document.getElementById('energyVal').innerText = stats.energy;
+        document.getElementById('dopaVal').innerText = stats.dopamine;
+        document.getElementById('metaVal').innerText = stats.metabolism;
+        document.getElementById('fatVal').innerText = stats.fat;
+    }
+
+    function clampStats() {
+        stats.energy = Math.min(100, Math.max(0, stats.energy));
+        stats.dopamine = Math.min(100, Math.max(0, stats.dopamine));
+        stats.metabolism = Math.min(100, Math.max(0, stats.metabolism));
+        stats.fat = Math.min(100, Math.max(0, stats.fat));
+    }
+
+    function renderRoad() {
+        const container = document.getElementById('roadStops');
+        container.innerHTML = '';
+        locations.forEach((loc, idx) => {
+            const stopDiv = document.createElement('div');
+            stopDiv.className = 'stop';
+            if (idx === currentLoc) stopDiv.classList.add('active');
+            else if (idx < currentLoc) stopDiv.classList.add('completed');
+            // только иконка, без текста
+            stopDiv.innerHTML = `<div class="stop-emoji">${loc.icon}</div>`;
+            container.appendChild(stopDiv);
+            if (idx < locations.length-1) {
+                const arrow = document.createElement('span');
+                arrow.className = 'arrow';
+                arrow.innerText = '→';
+                container.appendChild(arrow);
+            }
+        });
+        const catSpan = document.getElementById('catEmoji');
+        const locNameSpan = document.getElementById('locationLabel');
+        if (locations[currentLoc]) {
+            catSpan.innerText = locations[currentLoc].catPos;
+            locNameSpan.innerText = locations[currentLoc].name;
+        }
+    }
+
+    function endGame() {
+        const area = document.getElementById('gameplayArea');
+        let finalMsg = "";
+        if (stats.metabolism >= 70 && stats.fat <= 20) {
+            finalMsg = "🏆✨ ТЫ ПОЛУЧИЛ ЗНАК «ЭКСПЕРТ МЕТАБОЛИЗМА»! Доктор Кот вручает тебе грамоту. Твоё тело — лучший друг. Продолжай выбирать здоровье! ✨🏆";
+        } else if (stats.metabolism >= 55 && stats.fat <= 40) {
+            finalMsg = "👍 Отличный прогресс! Ты уже понимаешь свои гормоны и ловушки дофамина. Ещё немного — и ты профи! 🌟";
+        } else if (stats.fat > 60 || stats.metabolism < 30) {
+            finalMsg = "⚠️ Слишком много выборов в пользу быстрого дофамина. Не сдавайся! Начни с малого: завтрак, сон, прогулка. Доктор Кот верит в тебя! 🧡";
+        } else {
+            finalMsg = "🧩 Неплохо, но есть куда расти. Попробуй пройти путь ещё раз — каждая остановка даёт новые нейронные связи. Ты сможешь! 🌱";
+        }
+        area.innerHTML = `
+            <div class="scenario-box" style="background:#ffe4c4; text-align:center">
+                <div style="font-size:4rem;">🐱🏁🎓</div>
+                <h3>Путь завершён!<br>${finalMsg}</h3>
+                <div style="background:#e9ddb0; border-radius:32px; padding:12px; margin:16px 0;">
+                    <strong>Твои итоги:</strong><br>
+                    ⚡ Энергия: ${stats.energy}<br>
+                    🧠 Дофамин-регуляция: ${stats.dopamine}<br>
+                    ❤️ Здоровье метаболизма: ${stats.metabolism}<br>
+                    🍔 Жировой риск: ${stats.fat}%<br>
+                    <small>Чем выше метаболизм и ниже жировой риск — тем лучше</small>
+                </div>
+                <button class="next-btn reset" id="fullResetBtn">🔄 Пройти игру заново</button>
+            </div>
+        `;
+        document.getElementById('fullResetBtn')?.addEventListener('click', () => resetGame());
+    }
+
+    function loadScenario() {
+        if (currentLoc >= scenarios.length) {
+            endGame();
+            return;
+        }
+        const scenario = scenarios[currentLoc];
+        const area = document.getElementById('gameplayArea');
+        area.innerHTML = `
+            <div class="scenario-box">
+                <div class="scenario-text">📍 ${scenario.text}</div>
+                <div class="options" id="optionsList"></div>
+                <div class="feedback" id="feedbackBlock">
+                    🐱 <strong>Доктор Кот объясняет:</strong><br> <span id="feedbackText"></span>
+                </div>
+                <button class="next-btn" id="nextScenarioBtn" style="display:none;">➡️ Дальше по дороге ⬅️</button>
+            </div>
+        `;
+        const optsDiv = document.getElementById('optionsList');
+        scenario.options.forEach((opt, idx) => {
+            const btn = document.createElement('div');
+            btn.className = 'opt-btn';
+            btn.innerHTML = `<div class="opt-emoji">${opt.emoji}</div><div>${opt.text}</div>`;
+            btn.addEventListener('click', () => pickAnswer(opt, idx));
+            optsDiv.appendChild(btn);
+        });
+        const feedbackDiv = document.getElementById('feedbackBlock');
+        feedbackDiv.style.display = 'none';
+        document.getElementById('nextScenarioBtn').style.display = 'none';
+        waitingNext = false;
+    }
+
+    function pickAnswer(opt, idx) {
+        if (waitingNext) return;
+        
+        stats.energy += opt.stats.energy;
+        stats.dopamine += opt.stats.dopamine;
+        stats.metabolism += opt.stats.metabolism;
+        stats.fat += opt.stats.fat;
+        clampStats();
+        updateStatsUI();
+
+        const feedbackDiv = document.getElementById('feedbackBlock');
+        const feedbackSpan = document.getElementById('feedbackText');
+        feedbackSpan.innerHTML = `${opt.comment}<br><span style="font-size:0.9rem;">⚡${opt.stats.energy>=0?'+':''}${opt.stats.energy} | 🧠${opt.stats.dopamine>=0?'+':''}${opt.stats.dopamine} | ❤️${opt.stats.metabolism>=0?'+':''}${opt.stats.metabolism} | 🍟${opt.stats.fat>=0?'+':''}${opt.stats.fat}% жир.риска</span>`;
+        feedbackDiv.style.display = 'block';
+
+        const nextBtn = document.getElementById('nextScenarioBtn');
+        nextBtn.style.display = 'block';
+        waitingNext = true;
+
+        document.querySelectorAll('.opt-btn').forEach(btn => btn.style.pointerEvents = 'none');
+        nextBtn.addEventListener('click', () => {
+            if (currentLoc < scenarios.length) {
+                currentLoc++;
+                renderRoad();
+                if (currentLoc < scenarios.length) {
+                    loadScenario();
+                } else {
+                    endGame();
+                }
+            } else {
+                endGame();
+            }
+        }, { once: true });
+    }
+
+    function resetGame() {
+        stats = { energy: 50, dopamine: 50, metabolism: 45, fat: 0 };
+        currentLoc = 0;
+        waitingNext = false;
+        clampStats();
+        updateStatsUI();
+        renderRoad();
+        loadScenario();
+    }
+
+    renderRoad();
+    loadScenario();
+    updateStatsUI();
+</script>
+</body>
+<div style="position: fixed; top: 10px; left: 10px; z-index: 999;">
+    <a href="index.html" style="background: #FF6F3C; color: white; text-decoration: none; padding: 12px 20px; border-radius: 50px; font-weight: bold; font-size: 1rem; display: inline-block; box-shadow: 0 3px 10px rgba(0,0,0,0.2);">◀ Назад в меню</a>
+</div>
+</html>
